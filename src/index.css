@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  
+  --color-primary: #6961ff;
+  --color-background-dark: #100f23;
+  --color-accent-cyan: #00f5ff;
+  --color-accent-purple: #b026ff;
+}
+
+@layer base {
+  body {
+    @apply bg-background-dark text-slate-100 font-sans;
+    background-image: linear-gradient(to bottom, transparent 50%, rgba(105, 97, 255, 0.02) 50%);
+    background-size: 100% 4px;
+  }
+}
+
+.glass-panel {
+  background: rgba(105, 97, 255, 0.05);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(105, 97, 255, 0.15);
+}
+
+.neon-glow-primary {
+  box-shadow: 0 0 15px rgba(105, 97, 255, 0.4);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(105, 97, 255, 0.2);
+  border-radius: 10px;
+}
+
