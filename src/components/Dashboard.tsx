@@ -9,7 +9,7 @@ import { TrendingUp, Activity, Database, Zap, AlertTriangle, CheckCircle2 } from
 import { motion } from 'motion/react';
 
 export const Dashboard = () => {
-  const { telemetry, setTelemetry } = useLuminaStore();
+  const { telemetry, telemetryHistory, setTelemetry } = useLuminaStore();
   const [nodes, setNodes] = useState<any[]>([]);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export const Dashboard = () => {
           </div>
           <div className="flex-1 min-h-[200px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={telemetry.slice(-20)}>
+              <AreaChart data={telemetryHistory}>
                 <defs>
                   <linearGradient id="colorGpu" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#6961ff" stopOpacity={0.3}/>
@@ -96,13 +96,13 @@ export const Dashboard = () => {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis hide />
+                <XAxis dataKey="timestamp" hide />
                 <YAxis hide domain={[0, 100]} />
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#100f23', border: '1px solid rgba(105,97,255,0.2)' }}
                   itemStyle={{ color: '#6961ff' }}
                 />
-                <Area type="monotone" dataKey="gpu" stroke="#6961ff" fillOpacity={1} fill="url(#colorGpu)" strokeWidth={3} />
+                <Area type="monotone" dataKey="gpuLoad" stroke="#6961ff" fillOpacity={1} fill="url(#colorGpu)" strokeWidth={3} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -138,12 +138,12 @@ export const Dashboard = () => {
                       <div className="w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-primary transition-all duration-500" 
-                          style={{ width: `${telemetry.find(t => t.id === node.id)?.cpu || 0}%` }}
+                          style={{ width: `${telemetry.find(t => t.nodeId === node.id)?.gpuLoad || 0}%` }}
                         ></div>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right text-xs font-bold text-slate-400">
-                      {(telemetry.find(t => t.id === node.id)?.throughput || 0).toFixed(1)} GB/s
+                      {(telemetry.find(t => t.nodeId === node.id)?.throughput || 0).toFixed(1)} GB/s
                     </td>
                   </tr>
                 ))}

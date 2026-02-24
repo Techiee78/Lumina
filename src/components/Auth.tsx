@@ -1,26 +1,42 @@
 import React, { useState } from 'react';
-import { Bolt, Mail, Lock, ArrowRight, Github } from 'lucide-react';
+import { Bolt, Mail, Lock, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
+import { supabase } from '../lib/supabase';
 
-interface AuthProps {
-  onLogin: () => void;
-}
-
-export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
+export const Auth: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
+    setSuccess(null);
     
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      if (isLogin) {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+        });
+        if (error) throw error;
+        setSuccess('Check your email for the confirmation link!');
+      }
+    } catch (err: any) {
+      setError(err.message || 'An error occurred during authentication');
+    } finally {
       setLoading(false);
-      onLogin();
-    }, 1500);
+    }
   };
 
   return (
@@ -45,6 +61,16 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+              {success}
+            </div>
+          )}
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">Email Address</label>
             <div className="relative">
@@ -92,17 +118,6 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
         </form>
 
         <div className="mt-8 flex flex-col items-center gap-6">
-          <div className="flex items-center gap-4 w-full">
-            <div className="h-[1px] flex-1 bg-white/5"></div>
-            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Or continue with</span>
-            <div className="h-[1px] flex-1 bg-white/5"></div>
-          </div>
-
-          <button className="w-full bg-white/5 border border-white/5 py-3 rounded-lg flex items-center justify-center gap-3 hover:bg-white/10 transition-all text-sm font-medium">
-            <Github className="size-5" />
-            GitHub Enterprise
-          </button>
-
           <p className="text-sm text-slate-500">
             {isLogin ? "Don't have an account?" : "Already have an account?"}{' '}
             <button 

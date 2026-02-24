@@ -5,19 +5,18 @@ import { cn } from '../lib/utils';
 import { format } from 'date-fns';
 
 interface Alert {
-  id: number;
-  node_id: number;
-  node_name: string;
-  severity: 'critical' | 'warning' | 'info';
-  message: string;
-  status: 'active' | 'resolved';
+  id: string;
+  severity: string;
+  description: string;
+  source: string;
+  status: string;
   created_at: string;
 }
 
 export const AlertsPanel: React.FC = () => {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'critical' | 'warning'>('all');
+  const [filter, setFilter] = useState<'all' | 'CRITICAL' | 'WARNING'>('all');
 
   useEffect(() => {
     fetchAlerts();
@@ -35,10 +34,10 @@ export const AlertsPanel: React.FC = () => {
     }
   };
 
-  const resolveAlert = async (id: number) => {
+  const resolveAlert = async (id: string) => {
     try {
       await fetch(`/api/alerts/${id}/resolve`, { method: 'POST' });
-      setAlerts(alerts.map(a => a.id === id ? { ...a, status: 'resolved' } : a));
+      setAlerts(alerts.map(a => a.id === id ? { ...a, status: 'RESOLVED' } : a));
     } catch (error) {
       console.error('Error resolving alert:', error);
     }
@@ -50,7 +49,7 @@ export const AlertsPanel: React.FC = () => {
   });
 
   const getSeverityStyles = (severity: string) => {
-    switch (severity) {
+    switch (severity.toLowerCase()) {
       case 'critical': return 'text-red-400 bg-red-400/10 border-red-400/20';
       case 'warning': return 'text-amber-400 bg-amber-400/10 border-amber-400/20';
       default: return 'text-blue-400 bg-blue-400/10 border-blue-400/20';
@@ -58,7 +57,7 @@ export const AlertsPanel: React.FC = () => {
   };
 
   const getSeverityIcon = (severity: string) => {
-    switch (severity) {
+    switch (severity.toLowerCase()) {
       case 'critical': return <AlertTriangle className="w-4 h-4" />;
       case 'warning': return <AlertTriangle className="w-4 h-4" />;
       default: return <Info className="w-4 h-4" />;
@@ -75,7 +74,7 @@ export const AlertsPanel: React.FC = () => {
         
         <div className="flex items-center gap-2">
           <div className="flex bg-zinc-900 rounded-lg p-1 border border-zinc-800">
-            {(['all', 'critical', 'warning'] as const).map((f) => (
+            {(['all', 'CRITICAL', 'WARNING'] as const).map((f) => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
@@ -86,7 +85,7 @@ export const AlertsPanel: React.FC = () => {
                     : "text-zinc-500 hover:text-zinc-300"
                 )}
               >
-                {f.charAt(0).toUpperCase() + f.slice(1)}
+                {f === 'all' ? 'All' : f.charAt(0) + f.slice(1).toLowerCase()}
               </button>
             ))}
           </div>
@@ -136,11 +135,10 @@ export const AlertsPanel: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-white">{alert.node_name}</div>
-                      <div className="text-[10px] text-zinc-500 font-mono">ID: {alert.node_id}</div>
+                      <div className="text-sm font-medium text-white">{alert.source}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-zinc-300 max-w-xs truncate">{alert.message}</div>
+                      <div className="text-sm text-zinc-300 max-w-xs truncate">{alert.description}</div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm text-zinc-400">
@@ -150,14 +148,14 @@ export const AlertsPanel: React.FC = () => {
                     <td className="px-6 py-4">
                       <div className={cn(
                         "inline-flex items-center gap-1 text-xs",
-                        alert.status === 'resolved' ? "text-emerald-400" : "text-amber-400"
+                        alert.status === 'RESOLVED' ? "text-emerald-400" : "text-amber-400"
                       )}>
-                        {alert.status === 'resolved' ? <CheckCircle className="w-3 h-3" /> : <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />}
-                        {alert.status.charAt(0).toUpperCase() + alert.status.slice(1)}
+                        {alert.status === 'RESOLVED' ? <CheckCircle className="w-3 h-3" /> : <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />}
+                        {alert.status.charAt(0) + alert.status.slice(1).toLowerCase()}
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      {alert.status === 'active' ? (
+                      {alert.status === 'ACTIVE' ? (
                         <button 
                           onClick={() => resolveAlert(alert.id)}
                           className="text-xs font-semibold text-zinc-400 hover:text-white transition-colors px-3 py-1 border border-zinc-800 rounded hover:border-zinc-700"

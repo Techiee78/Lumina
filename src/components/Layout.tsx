@@ -1,6 +1,7 @@
 import React from 'react';
-import { LayoutDashboard, Cpu, Network, BarChart3, Settings, Bell, Search, HelpCircle, Bolt } from 'lucide-react';
+import { LayoutDashboard, Cpu, Network, BarChart3, Settings, Bell, Search, HelpCircle, Bolt, LogOut } from 'lucide-react';
 import { useLuminaStore } from '../store/useLuminaStore';
+import { useAuth } from '../contexts/AuthContext';
 import { cn } from '../lib/utils';
 
 export const Sidebar = () => {
@@ -52,6 +53,8 @@ export const Sidebar = () => {
 };
 
 export const Header = () => {
+  const { user, signOut } = useAuth();
+
   return (
     <header className="h-20 border-b border-white/5 flex items-center justify-between px-8 bg-background-dark/50 backdrop-blur-md">
       <div className="flex items-center gap-6">
@@ -75,13 +78,16 @@ export const Header = () => {
         <div className="h-10 w-[1px] bg-white/10 mx-2"></div>
         <div className="flex items-center gap-3 bg-white/5 px-3 py-1.5 rounded-xl border border-white/5">
           <div className="text-right hidden sm:block">
-            <p className="text-xs font-bold">A. Volkov</p>
-            <p className="text-[10px] text-primary font-medium">System Admin</p>
+            <p className="text-xs font-bold truncate max-w-[150px]">{user?.email}</p>
+            <p className="text-[10px] text-primary font-medium">Authorized User</p>
           </div>
-          <div 
-            className="size-9 rounded-full bg-cover bg-center border-2 border-primary/40"
-            style={{ backgroundImage: `url('https://picsum.photos/seed/admin/100/100')` }}
-          ></div>
+          <button 
+            onClick={() => signOut()}
+            className="size-9 rounded-lg bg-white/5 hover:bg-red-500/20 hover:text-red-400 flex items-center justify-center border border-white/5 transition-all"
+            title="Sign Out"
+          >
+            <LogOut className="size-5" />
+          </button>
         </div>
       </div>
     </header>

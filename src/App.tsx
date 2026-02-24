@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Sidebar, Header } from './components/Layout';
 import { Dashboard } from './components/Dashboard';
 import { AlertsPanel } from './components/AlertsPanel';
@@ -6,15 +6,24 @@ import { Infrastructure } from './components/Infrastructure';
 import { Settings } from './components/Settings';
 import { Auth } from './components/Auth';
 import { useLuminaStore } from './store/useLuminaStore';
+import { useAuth } from './contexts/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { BarChart3 } from 'lucide-react';
 
 export default function App() {
   const { activeTab } = useLuminaStore();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { user, loading } = useAuth();
 
-  if (!isAuthenticated) {
-    return <Auth onLogin={() => setIsAuthenticated(true)} />;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background-dark flex items-center justify-center">
+        <div className="size-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Auth />;
   }
 
   const renderContent = () => {

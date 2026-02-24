@@ -61,8 +61,8 @@ export const Infrastructure: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Total Nodes', value: nodes.length, icon: Server, color: 'text-blue-400' },
-          { label: 'Active Compute', value: nodes.filter(n => n.type === 'compute').length, icon: Cpu, color: 'text-emerald-400' },
-          { label: 'Storage Units', value: nodes.filter(n => n.type === 'storage').length, icon: Database, color: 'text-purple-400' },
+          { label: 'Active Compute', value: nodes.filter(n => (n.type || 'compute') === 'compute').length, icon: Cpu, color: 'text-emerald-400' },
+          { label: 'Storage Units', value: nodes.filter(n => (n.type || 'compute') === 'storage').length, icon: Database, color: 'text-purple-400' },
           { label: 'Avg. Latency', value: '14ms', icon: Activity, color: 'text-amber-400' },
         ].map((stat, i) => (
           <div key={i} className="glass-panel p-4 flex items-center gap-4">
@@ -119,7 +119,7 @@ export const Infrastructure: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="text-xs font-mono text-zinc-400 uppercase">{node.type}</span>
+                        <span className="text-xs font-mono text-zinc-400 uppercase">{node.type || 'compute'}</span>
                       </td>
                       <td className="px-6 py-4">
                         <span className={cn(
