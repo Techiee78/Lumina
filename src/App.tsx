@@ -9,6 +9,7 @@ import { useLuminaStore } from './store/useLuminaStore';
 import { useAuth } from './contexts/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { BarChart3 } from 'lucide-react';
+import { Toaster } from 'sonner';
 
 export default function App() {
   const { activeTab } = useLuminaStore();
@@ -56,6 +57,7 @@ export default function App() {
 
   return (
     <div className="flex h-screen bg-background-dark text-slate-100 overflow-hidden">
+      <Toaster theme="dark" position="top-right" />
       <Sidebar />
       <main className="flex-1 flex flex-col overflow-hidden">
         <Header />
